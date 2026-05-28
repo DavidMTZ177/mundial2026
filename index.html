@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mundial 2026 - Planificador de Eventos</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #141828;
+    --card-hover: #1c2240;
+    --accent: #8b5cf6;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --border: #1e293b;
+    --gold: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1a1040 0%, #0a0e1a 50%, #0a1628 100%);
+    padding: 32px 16px 24px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(139,92,246,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(6,182,212,0.06) 0%, transparent 50%);
+    animation: pulse 8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), #f97316, var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    margin-bottom: 4px;
+  }
+
+  .hero .subtitle {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    position: relative;
+  }
+
+  /* Tabs de navegación */
+  .nav-tabs {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 14, 26, 0.97);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 8px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    text-align: center;
+    -webkit-appearance: none;
+    touch-action: manipulation;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+  .nav-tab .tab-icon {
+    display: block;
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+  }
+
+  .main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== MI SELECCION ===== */
+  .fav-picker {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .fav-picker h3 {
+    font-size: 1rem;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+
+  .fav-select-wrap {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .fav-select-wrap > * { margin: 4px; }
+
+  .fav-select-wrap select {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    min-width: 200px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .fav-select-wrap button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .fav-hero {
+    background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,182,212,0.08));
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .fav-hero .fav-flag {
+    width: 72px;
+    height: 48px;
+    border-radius: 6px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    margin-bottom: 10px;
+  }
+
+  .fav-hero .fav-name {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .fav-hero .fav-sub {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  .fav-next {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .fav-next h4 {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .fav-countdown {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .countdown-unit {
+    text-align: center;
+  }
+
+  .countdown-unit .num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent2);
+    line-height: 1;
+  }
+
+  .countdown-unit .lbl {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .fav-next .fav-next-match {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .fav-next .fav-next-date {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .fav-schedule-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  /* ===== PLANIFICADOR ===== */
+  .event-planner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .event-planner h3 {
+    font-size: 1rem;
+    margin-bottom: 4px;
+    color: var(--accent2);
+  }
+
+  .event-planner .ep-sub {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .event-planner-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .form-group label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .form-group input, .form-group select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .check-btn {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .check-btn:hover { background: #7c3aed; }
+  .check-btn:active { transform: scale(0.97); }
+
+  .planner-result {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .planner-result.safe {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green);
+    display: block;
+  }
+
+  .planner-result.warning {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--amber);
+    display: block;
+  }
+
+  .planner-result.danger {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: var(--red);
+    display: block;
+  }
+
+  /* ===== STATS ===== */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent2);
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* ===== ALERT ===== */
+  .alert-zone {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .alert-zone.active { display: block; }
+  .alert-zone h3 { color: var(--red); font-size: 0.9rem; margin-bottom: 6px; }
+  .alert-zone p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ===== TOOLBAR (partidos) ===== */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 160px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box input:focus { border-color: var(--accent); }
+
+  .search-box::before {
+    content: '🔍';
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ===== MATCH CARDS ===== */
+  .jornada { margin-bottom: 24px; }
+
+  .jornada-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 0;
+  }
+
+  .jornada-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .jornada-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .badge-grupo { background: rgba(139,92,246,0.2); color: var(--accent); }
+  .badge-eliminatoria { background: rgba(251,191,36,0.2); color: var(--gold); }
+
+  .jornada-count {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .jornada-toggle {
+    margin-left: auto;
+    font-size: 1rem;
+    color: var(--text-dim);
+    transition: transform 0.3s;
+  }
+
+  .jornada.collapsed .jornada-toggle { transform: rotate(-90deg); }
+  .jornada.collapsed .matches-grid { display: none; }
+
+  .matches-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .match-card:hover {
+    border-color: rgba(139,92,246,0.4);
+    background: var(--card-hover);
+  }
+
+  .match-card.highlight {
+    border-color: var(--green);
+    box-shadow: 0 0 10px rgba(16,185,129,0.12);
+  }
+
+  .match-card.fav-match {
+    border-left: 3px solid var(--green);
+    background: rgba(16,185,129,0.04);
+  }
+
+  .match-card.is-knockout {
+    border-left: 3px solid var(--gold);
+  }
+
+  .match-card.hidden { display: none; }
+
+  .team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    min-width: 0;
+  }
+
+  .team span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team.away { justify-content: flex-end; text-align: right; flex-direction: row-reverse; }
+
+  .team-flag {
+    width: 28px;
+    height: 19px;
+    border-radius: 3px;
+    object-fit: cover;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+
+  .match-center {
+    text-align: center;
+    min-width: 80px;
+    flex-shrink: 0;
+  }
+
+  .match-date {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-bottom: 1px;
+  }
+
+  .match-time {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .match-vs {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  /* ===== CALENDAR ===== */
+  .calendar-container { display: none; }
+  .calendar-container.active { display: block; }
+
+  .month-grid { margin-bottom: 24px; }
+
+  .month-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--accent2);
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    padding: 4px;
+    font-weight: 600;
+  }
+
+  .cal-day {
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: default;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    min-height: 44px;
+    padding: 6px 2px;
+  }
+
+  .cal-day.empty { opacity: 0; pointer-events: none; }
+
+  .cal-day.has-matches {
+    background: var(--card);
+    border-color: var(--border);
+    cursor: pointer;
+  }
+
+  .cal-day.has-matches:hover, .cal-day.has-matches:active {
+    border-color: var(--accent);
+    background: var(--card-hover);
+  }
+
+  .cal-day .match-count {
+    font-size: 0.55rem;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+
+  .cal-day.today { border-color: var(--gold) !important; box-shadow: 0 0 6px rgba(251,191,36,0.3); }
+  .cal-day.has-fav .match-count { background: var(--green); }
+
+  .list-container { display: none; }
+  .list-container.active { display: block; }
+
+  /* ===== LEGEND ===== */
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+    animation: slideUp 0.25s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h3 { font-size: 1rem; }
+
+  .modal-close {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal .match-card { margin-bottom: 8px; }
+
+  /* ===== VIEW TOGGLE ===== */
+  .view-toggle {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .view-toggle button {
+    flex: 1;
+    padding: 10px;
+    background: var(--card);
+    color: var(--text-dim);
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .view-toggle button.active { background: var(--accent); color: #fff; }
+  .view-toggle button:not(:last-child) { border-right: 1px solid var(--border); }
+
+  /* ===== SCROLL TOP ===== */
+  .scroll-top {
+    position: fixed;
+    bottom: 20px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(139,92,246,0.4);
+    z-index: 50;
+  }
+
+  .scroll-top.visible { display: flex; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (min-width: 768px) {
+    .hero h1 { font-size: 2.4rem; }
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal { border-radius: 16px; border-bottom: 1px solid var(--border); }
+    .match-card { padding: 14px 18px; }
+    .team { font-size: 0.95rem; }
+    .team-flag { width: 32px; height: 22px; }
+    .match-center { min-width: 100px; }
+    .match-time { font-size: 1.15rem; }
+  }
+
+  @media (max-width: 480px) {
+    .main { padding: 12px; }
+    .hero { padding: 24px 12px 18px; }
+    .hero h1 { font-size: 1.5rem; }
+    .hero .subtitle { font-size: 0.8rem; }
+
+    .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat { padding: 10px 6px; }
+    .stat-value { font-size: 1.2rem; }
+    .stat-label { font-size: 0.6rem; }
+
+    .match-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+    }
+
+    .team { font-size: 0.85rem; gap: 6px; }
+    .team.away { flex-direction: row; justify-content: flex-start; text-align: left; }
+    .team-flag { width: 24px; height: 16px; }
+
+    .match-center {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      min-width: auto;
+      order: -1;
+    }
+
+    .match-time { font-size: 0.95rem; }
+    .match-date { font-size: 0.7rem; }
+    .match-vs { font-size: 0.65rem; }
+
+    .jornada-header h2 { font-size: 0.9rem; }
+    .jornada-badge { font-size: 0.65rem; padding: 2px 8px; }
+
+    .event-planner-row { flex-direction: column; }
+    .form-group { min-width: 100%; }
+    .check-btn { width: 100%; }
+
+    .fav-hero .fav-name { font-size: 1.3rem; }
+    .fav-countdown { gap: 8px; }
+    .countdown-unit .num { font-size: 1.4rem; }
+
+    .nav-tab { padding: 10px 6px; font-size: 0.7rem; }
+    .nav-tab .tab-icon { font-size: 1rem; }
+
+    .cal-day { min-height: 38px; font-size: 0.75rem; }
+    .cal-day .match-count { font-size: 0.5rem; padding: 0 4px; }
+  }
+
+  @media (max-width: 360px) {
+    .hero h1 { font-size: 1.3rem; }
+    .filter-pills { gap: 4px; }
+    .pill { padding: 6px 10px; font-size: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Copa del Mundo 2026</h1>
+  <p class="subtitle">Planificador de Eventos &amp; Seguimiento de Selecciones</p>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" data-tab="mi-seleccion">
+    <span class="tab-icon">⭐</span>Mi Seleccion
+  </button>
+  <button class="nav-tab" data-tab="partidos">
+    <span class="tab-icon">⚽</span>Partidos
+  </button>
+  <button class="nav-tab" data-tab="calendario">
+    <span class="tab-icon">📅</span>Calendario
+  </button>
+  <button class="nav-tab" data-tab="planificador">
+    <span class="tab-icon">📋</span>Planificador
+  </button>
+</div>
+
+<div class="main">
+
+  <!-- ===== TAB: MI SELECCION ===== -->
+  <div class="tab-content active" id="tab-mi-seleccion">
+    <div class="fav-picker" id="favPicker">
+      <h3>Elige tu seleccion favorita</h3>
+      <div class="fav-select-wrap">
+        <select id="favTeamSelect">
+          <option value="">-- Selecciona un equipo --</option>
+        </select>
+        <button onclick="setFavoriteTeam()">Seguir</button>
+      </div>
+    </div>
+    <div id="favContent"></div>
+  </div>
+
+  <!-- ===== TAB: PARTIDOS ===== -->
+  <div class="tab-content" id="tab-partidos">
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-value" id="totalMatches">0</div>
+        <div class="stat-label">Partidos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="totalDays">0</div>
+        <div class="stat-label">Dias</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="favMatchCount">0</div>
+        <div class="stat-label" id="favMatchLabel">Favorito</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="nextMatch">-</div>
+        <div class="stat-label">Proximo</div>
+      </div>
+    </div>
+
+    <div class="alert-zone" id="alertZone">
+      <h3>Partidos hoy</h3>
+      <p id="alertText"></p>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar equipo...">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all">Todos</button>
+        <button class="pill" data-filter="groups">Grupos</button>
+        <button class="pill" data-filter="knockout">Elim.</button>
+        <button class="pill" data-filter="fav">Mi equipo</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Tu seleccion</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Eliminatoria</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Grupos</div>
+    </div>
+
+    <div id="listView"></div>
+  </div>
+
+  <!-- ===== TAB: CALENDARIO ===== -->
+  <div class="tab-content" id="tab-calendario">
+    <div id="calendarView"></div>
+  </div>
+
+  <!-- ===== TAB: PLANIFICADOR ===== -->
+  <div class="tab-content" id="tab-planificador">
+    <div class="event-planner">
+      <h3>Planifica tu evento</h3>
+      <p class="ep-sub">Verifica si hay partidos que puedan afectar la asistencia</p>
+      <div class="event-planner-row">
+        <div class="form-group">
+          <label>Fecha del evento</label>
+          <input type="date" id="eventDate" min="2026-06-11" max="2026-07-19">
+        </div>
+        <div class="form-group">
+          <label>Hora inicio</label>
+          <input type="time" id="eventTimeStart" value="10:00">
+        </div>
+        <div class="form-group">
+          <label>Hora fin</label>
+          <input type="time" id="eventTimeEnd" value="12:00">
+        </div>
+        <button class="check-btn" onclick="checkEventConflict()">Verificar</button>
+      </div>
+      <div class="planner-result" id="plannerResult"></div>
+    </div>
+
+    <div id="plannerTips" style="margin-top:16px">
+      <h3 style="font-size:1rem; margin-bottom:12px; color:var(--accent2)">Dias seguros (sin partidos)</h3>
+      <div id="safeDays" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Partidos del dia</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+var flagCodes = {
+  'Mexico':'mx','Sudafrica':'za','Corea del Sur':'kr','Republica Checa':'cz',
+  'Canada':'ca','Bosnia Herzegovina':'ba','Estados Unidos':'us','Paraguay':'py',
+  'Qatar':'qa','Suiza':'ch','Brasil':'br','Marruecos':'ma','Haiti':'ht',
+  'Escocia':'gb-sct','Australia':'au','Turquia':'tr','Alemania':'de',
+  'Curazao':'cw','Paises Bajos':'nl','Japon':'jp','Costa de Marfil':'ci',
+  'Ecuador':'ec','Suecia':'se','Tunez':'tn','Espana':'es','Cabo Verde':'cv',
+  'Belgica':'be','Egipto':'eg','Arabia Saudi':'sa','Uruguay':'uy','Iran':'ir',
+  'Nueva Zelanda':'nz','Francia':'fr','Senegal':'sn','Iraq':'iq','Noruega':'no',
+  'Argentina':'ar','Argelia':'dz','Austria':'at','Jordania':'jo','Portugal':'pt',
+  'Congo':'cd','Inglaterra':'gb-eng','Croacia':'hr','Ghana':'gh','Panama':'pa',
+  'Uzbekistan':'uz','Colombia':'co'
+};
+
+function getFlagUrl(team) {
+  var code = flagCodes[team];
+  if (!code) return '';
+  return 'https://flagcdn.com/w80/' + code + '.png';
+}
+
+function parseMatchDate(dateStr, timeStr) {
+  var parts = dateStr.split('-');
+  var timeParts = timeStr.split(':');
+  return new Date(
+    parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]),
+    parseInt(timeParts[0]), parseInt(timeParts[1]), 0
+  );
+}
+
+function parseDateOnly(dateStr) {
+  var parts = dateStr.split('-');
+  return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+}
+
+var favoriteTeam = '';
+try { favoriteTeam = localStorage.getItem('mundial2026_fav') || ''; } catch(e) { favoriteTeam = ''; }
+
+var allTeams = [
+  'Alemania','Arabia Saudi','Argelia','Argentina','Australia','Austria',
+  'Belgica','Bosnia Herzegovina','Brasil','Cabo Verde','Canada',
+  'Colombia','Congo','Corea del Sur','Costa de Marfil','Croacia','Curazao',
+  'Ecuador','Egipto','Escocia','Espana','Estados Unidos','Francia',
+  'Ghana','Haiti','Inglaterra','Iran','Iraq','Japon','Jordania',
+  'Marruecos','Mexico','Noruega','Nueva Zelanda','Paises Bajos',
+  'Panama','Paraguay','Portugal','Qatar','Republica Checa',
+  'Senegal','Sudafrica','Suecia','Suiza','Tunez','Turquia',
+  'Uruguay','Uzbekistan'
+];
+
+var matches = [
+  {j:1,phase:'groups',home:'Mexico',away:'Sudafrica',date:'2026-06-11',time:'13:00'},
+  {j:1,phase:'groups',home:'Corea del Sur',away:'Republica Checa',date:'2026-06-11',time:'20:00'},
+  {j:1,phase:'groups',home:'Canada',away:'Bosnia Herzegovina',date:'2026-06-12',time:'13:00'},
+  {j:1,phase:'groups',home:'Estados Unidos',away:'Paraguay',date:'2026-06-12',time:'19:00'},
+  {j:1,phase:'groups',home:'Qatar',away:'Suiza',date:'2026-06-13',time:'13:00'},
+  {j:1,phase:'groups',home:'Brasil',away:'Marruecos',date:'2026-06-13',time:'16:00'},
+  {j:1,phase:'groups',home:'Haiti',away:'Escocia',date:'2026-06-13',time:'19:00'},
+  {j:1,phase:'groups',home:'Australia',away:'Turquia',date:'2026-06-13',time:'22:00'},
+  {j:1,phase:'groups',home:'Alemania',away:'Curazao',date:'2026-06-14',time:'11:00'},
+  {j:1,phase:'groups',home:'Paises Bajos',away:'Japon',date:'2026-06-14',time:'14:00'},
+  {j:1,phase:'groups',home:'Costa de Marfil',away:'Ecuador',date:'2026-06-14',time:'17:00'},
+  {j:1,phase:'groups',home:'Suecia',away:'Tunez',date:'2026-06-14',time:'20:00'},
+  {j:1,phase:'groups',home:'Espana',away:'Cabo Verde',date:'2026-06-15',time:'10:00'},
+  {j:1,phase:'groups',home:'Belgica',away:'Egipto',date:'2026-06-15',time:'13:00'},
+  {j:1,phase:'groups',home:'Arabia Saudi',away:'Uruguay',date:'2026-06-15',time:'16:00'},
+  {j:1,phase:'groups',home:'Iran',away:'Nueva Zelanda',date:'2026-06-15',time:'19:00'},
+  {j:1,phase:'groups',home:'Francia',away:'Senegal',date:'2026-06-16',time:'13:00'},
+  {j:1,phase:'groups',home:'Iraq',away:'Noruega',date:'2026-06-16',time:'16:00'},
+  {j:1,phase:'groups',home:'Argentina',away:'Argelia',date:'2026-06-16',time:'19:00'},
+  {j:1,phase:'groups',home:'Austria',away:'Jordania',date:'2026-06-16',time:'22:00'},
+  {j:1,phase:'groups',home:'Portugal',away:'Congo',date:'2026-06-17',time:'11:00'},
+  {j:1,phase:'groups',home:'Inglaterra',away:'Croacia',date:'2026-06-17',time:'14:00'},
+  {j:1,phase:'groups',home:'Ghana',away:'Panama',date:'2026-06-17',time:'17:00'},
+  {j:1,phase:'groups',home:'Uzbekistan',away:'Colombia',date:'2026-06-17',time:'20:00'},
+  {j:2,phase:'groups',home:'Republica Checa',away:'Sudafrica',date:'2026-06-18',time:'10:00'},
+  {j:2,phase:'groups',home:'Suiza',away:'Bosnia Herzegovina',date:'2026-06-18',time:'13:00'},
+  {j:2,phase:'groups',home:'Canada',away:'Qatar',date:'2026-06-18',time:'16:00'},
+  {j:2,phase:'groups',home:'Mexico',away:'Corea del Sur',date:'2026-06-18',time:'19:00'},
+  {j:2,phase:'groups',home:'Estados Unidos',away:'Australia',date:'2026-06-19',time:'13:00'},
+  {j:2,phase:'groups',home:'Escocia',away:'Marruecos',date:'2026-06-19',time:'16:00'},
+  {j:2,phase:'groups',home:'Brasil',away:'Haiti',date:'2026-06-19',time:'18:30'},
+  {j:2,phase:'groups',home:'Turquia',away:'Paraguay',date:'2026-06-19',time:'21:00'},
+  {j:2,phase:'groups',home:'Paises Bajos',away:'Suecia',date:'2026-06-20',time:'11:00'},
+  {j:2,phase:'groups',home:'Alemania',away:'Costa de Marfil',date:'2026-06-20',time:'14:00'},
+  {j:2,phase:'groups',home:'Ecuador',away:'Curazao',date:'2026-06-20',time:'18:00'},
+  {j:2,phase:'groups',home:'Tunez',away:'Japon',date:'2026-06-20',time:'22:00'},
+  {j:2,phase:'groups',home:'Espana',away:'Arabia Saudi',date:'2026-06-21',time:'10:00'},
+  {j:2,phase:'groups',home:'Belgica',away:'Iran',date:'2026-06-21',time:'13:00'},
+  {j:2,phase:'groups',home:'Uruguay',away:'Cabo Verde',date:'2026-06-21',time:'16:00'},
+  {j:2,phase:'groups',home:'Nueva Zelanda',away:'Egipto',date:'2026-06-21',time:'19:00'},
+  {j:2,phase:'groups',home:'Argentina',away:'Austria',date:'2026-06-22',time:'11:00'},
+  {j:2,phase:'groups',home:'Francia',away:'Iraq',date:'2026-06-22',time:'15:00'},
+  {j:2,phase:'groups',home:'Noruega',away:'Senegal',date:'2026-06-22',time:'18:00'},
+  {j:2,phase:'groups',home:'Jordania',away:'Argelia',date:'2026-06-22',time:'21:00'},
+  {j:2,phase:'groups',home:'Portugal',away:'Uzbekistan',date:'2026-06-23',time:'11:00'},
+  {j:2,phase:'groups',home:'Inglaterra',away:'Ghana',date:'2026-06-23',time:'14:00'},
+  {j:2,phase:'groups',home:'Panama',away:'Croacia',date:'2026-06-23',time:'17:00'},
+  {j:2,phase:'groups',home:'Colombia',away:'Congo',date:'2026-06-23',time:'20:00'},
+  {j:3,phase:'groups',home:'Bosnia Herzegovina',away:'Qatar',date:'2026-06-24',time:'13:00'},
+  {j:3,phase:'groups',home:'Suiza',away:'Canada',date:'2026-06-24',time:'13:00'},
+  {j:3,phase:'groups',home:'Marruecos',away:'Haiti',date:'2026-06-24',time:'16:00'},
+  {j:3,phase:'groups',home:'Escocia',away:'Brasil',date:'2026-06-24',time:'16:00'},
+  {j:3,phase:'groups',home:'Republica Checa',away:'Mexico',date:'2026-06-24',time:'19:00'},
+  {j:3,phase:'groups',home:'Sudafrica',away:'Corea del Sur',date:'2026-06-24',time:'19:00'},
+  {j:3,phase:'groups',home:'Curazao',away:'Costa de Marfil',date:'2026-06-25',time:'14:00'},
+  {j:3,phase:'groups',home:'Ecuador',away:'Alemania',date:'2026-06-25',time:'14:00'},
+  {j:3,phase:'groups',home:'Japon',away:'Suecia',date:'2026-06-25',time:'17:00'},
+  {j:3,phase:'groups',home:'Tunez',away:'Paises Bajos',date:'2026-06-25',time:'17:00'},
+  {j:3,phase:'groups',home:'Paraguay',away:'Australia',date:'2026-06-25',time:'20:00'},
+  {j:3,phase:'groups',home:'Turquia',away:'Estados Unidos',date:'2026-06-25',time:'20:00'},
+  {j:3,phase:'groups',home:'Noruega',away:'Francia',date:'2026-06-26',time:'13:00'},
+  {j:3,phase:'groups',home:'Senegal',away:'Iraq',date:'2026-06-26',time:'13:00'},
+  {j:3,phase:'groups',home:'Cabo Verde',away:'Arabia Saudi',date:'2026-06-26',time:'18:00'},
+  {j:3,phase:'groups',home:'Uruguay',away:'Espana',date:'2026-06-26',time:'18:00'},
+  {j:3,phase:'groups',home:'Egipto',away:'Iran',date:'2026-06-26',time:'21:00'},
+  {j:3,phase:'groups',home:'Nueva Zelanda',away:'Belgica',date:'2026-06-26',time:'21:00'},
+  {j:3,phase:'groups',home:'Croacia',away:'Ghana',date:'2026-06-27',time:'15:00'},
+  {j:3,phase:'groups',home:'Panama',away:'Inglaterra',date:'2026-06-27',time:'15:00'},
+  {j:3,phase:'groups',home:'Colombia',away:'Portugal',date:'2026-06-27',time:'17:30'},
+  {j:3,phase:'groups',home:'Congo',away:'Uzbekistan',date:'2026-06-27',time:'17:30'},
+  {j:3,phase:'groups',home:'Argelia',away:'Austria',date:'2026-06-27',time:'20:00'},
+  {j:3,phase:'groups',home:'Jordania',away:'Argentina',date:'2026-06-27',time:'20:00'},
+  {j:4,phase:'knockout',home:'2A',away:'2B',date:'2026-06-28',time:'13:00',label:'Dieciseisavos 1'},
+  {j:4,phase:'knockout',home:'1C',away:'2F',date:'2026-06-29',time:'11:00',label:'Dieciseisavos 2'},
+  {j:4,phase:'knockout',home:'1E',away:'3ro A/B/C/D/F',date:'2026-06-29',time:'14:30',label:'Dieciseisavos 3'},
+  {j:4,phase:'knockout',home:'1F',away:'2C',date:'2026-06-29',time:'19:00',label:'Dieciseisavos 4'},
+  {j:4,phase:'knockout',home:'2E',away:'2do Grupo I',date:'2026-06-30',time:'11:00',label:'Dieciseisavos 5'},
+  {j:4,phase:'knockout',home:'1ro Grupo I',away:'3ro C/D/F/G/H',date:'2026-06-30',time:'15:00',label:'Dieciseisavos 6'},
+  {j:4,phase:'knockout',home:'1A',away:'3ro C/E/F/H/I',date:'2026-06-30',time:'19:00',label:'Dieciseisavos 7'},
+  {j:4,phase:'knockout',home:'1ro Grupo L',away:'3ro E/H/I/J/K',date:'2026-07-01',time:'10:00',label:'Dieciseisavos 8'},
+  {j:4,phase:'knockout',home:'1G',away:'3ro A/E/H/I/J',date:'2026-07-01',time:'14:00',label:'Dieciseisavos 9'},
+  {j:4,phase:'knockout',home:'1D',away:'3ro B/E/F/I/J',date:'2026-07-01',time:'18:00',label:'Dieciseisavos 10'},
+  {j:4,phase:'knockout',home:'1H',away:'2do Grupo J',date:'2026-07-02',time:'13:00',label:'Dieciseisavos 11'},
+  {j:4,phase:'knockout',home:'2do Grupo K',away:'2do Grupo L',date:'2026-07-02',time:'17:00',label:'Dieciseisavos 12'},
+  {j:4,phase:'knockout',home:'1B',away:'3ro E/F/G/I/J',date:'2026-07-02',time:'21:00',label:'Dieciseisavos 13'},
+  {j:4,phase:'knockout',home:'2D',away:'2G',date:'2026-07-03',time:'12:00',label:'Dieciseisavos 14'},
+  {j:4,phase:'knockout',home:'1ro Grupo J',away:'2H',date:'2026-07-03',time:'16:00',label:'Dieciseisavos 15'},
+  {j:4,phase:'knockout',home:'1ro Grupo K',away:'3ro D/E/I/J/L',date:'2026-07-03',time:'19:30',label:'Dieciseisavos 16'},
+  {j:5,phase:'knockout',home:'G. 16avos 1',away:'G. 16avos 3',date:'2026-07-04',time:'11:00',label:'Octavos 1'},
+  {j:5,phase:'knockout',home:'G. 16avos 2',away:'G. 16avos 5',date:'2026-07-04',time:'15:00',label:'Octavos 2'},
+  {j:5,phase:'knockout',home:'G. 16avos 4',away:'G. 16avos 6',date:'2026-07-05',time:'14:00',label:'Octavos 3'},
+  {j:5,phase:'knockout',home:'G. 16avos 7',away:'G. 16avos 8',date:'2026-07-05',time:'18:00',label:'Octavos 4'},
+  {j:5,phase:'knockout',home:'G. 16avos 11',away:'G. 16avos 12',date:'2026-07-06',time:'13:00',label:'Octavos 5'},
+  {j:5,phase:'knockout',home:'G. 16avos 9',away:'G. 16avos 10',date:'2026-07-06',time:'18:00',label:'Octavos 6'},
+  {j:5,phase:'knockout',home:'G. 16avos 14',away:'G. 16avos 16',date:'2026-07-07',time:'10:00',label:'Octavos 7'},
+  {j:5,phase:'knockout',home:'G. 16avos 13',away:'G. 16avos 15',date:'2026-07-07',time:'14:00',label:'Octavos 8'},
+  {j:6,phase:'knockout',home:'G. Octavos 1',away:'G. Octavos 2',date:'2026-07-09',time:'14:00',label:'Cuartos 1'},
+  {j:6,phase:'knockout',home:'G. Octavos 5',away:'G. Octavos 6',date:'2026-07-10',time:'13:00',label:'Cuartos 2'},
+  {j:6,phase:'knockout',home:'G. Octavos 3',away:'G. Octavos 4',date:'2026-07-11',time:'15:00',label:'Cuartos 3'},
+  {j:6,phase:'knockout',home:'G. Octavos 7',away:'G. Octavos 8',date:'2026-07-11',time:'19:00',label:'Cuartos 4'},
+  {j:7,phase:'knockout',home:'G. Cuartos 1',away:'G. Cuartos 2',date:'2026-07-14',time:'13:00',label:'Semifinal 1'},
+  {j:7,phase:'knockout',home:'G. Cuartos 3',away:'G. Cuartos 4',date:'2026-07-15',time:'13:00',label:'Semifinal 2'},
+  {j:8,phase:'knockout',home:'P. Semi 1',away:'P. Semi 2',date:'2026-07-18',time:'15:00',label:'Tercer Lugar'},
+  {j:9,phase:'knockout',home:'G. Semi 1',away:'G. Semi 2',date:'2026-07-19',time:'13:00',label:'FINAL'}
+];
+
+var jornadaNames = {
+  1:'Jornada 1 - Fase de Grupos',2:'Jornada 2 - Fase de Grupos',3:'Jornada 3 - Fase de Grupos',
+  4:'Dieciseisavos de Final',5:'Octavos de Final',6:'Cuartos de Final',
+  7:'Semifinales',8:'Tercer Lugar',9:'Final'
+};
+
+var currentFilter = 'all';
+var searchTerm = '';
+
+function isFavMatch(m) {
+  return favoriteTeam && (m.home === favoriteTeam || m.away === favoriteTeam);
+}
+
+function formatDate(dateStr, timeStr, options) {
+  var d = parseMatchDate(dateStr, timeStr);
+  try { return d.toLocaleDateString('es-MX', options); }
+  catch(e) { return d.toDateString(); }
+}
+
+function renderMatchCard(m) {
+  var fav = isFavMatch(m) ? 'fav-match' : '';
+  var ko = m.phase === 'knockout' && !isFavMatch(m) ? 'is-knockout' : '';
+  var homeFlag = getFlagUrl(m.home);
+  var awayFlag = getFlagUrl(m.away);
+  var dayStr = formatDate(m.date, m.time, {weekday:'short', day:'numeric', month:'short'});
+
+  var hImg = homeFlag ? '<img class="team-flag" src="' + homeFlag + '" alt="' + m.home + '" onerror="this.style.display=\'none\'" loading="lazy">' : '';
+  var aImg = awayFlag ? '<img class="team-flag" src="' + awayFlag + '" alt="' + m.away + '" onerror="this.style.display=\'none\'" loading="lazy">' : '';
+  var label = m.label ? '<div class="match-vs">' + m.label + '</div>' : '<div class="match-vs">vs</div>';
+
+  return '<div class="match-card ' + fav + ' ' + ko + '" data-home="' + m.home + '" data-away="' + m.away + '" data-date="' + m.date + '" data-phase="' + m.phase + '">' +
+    '<div class="team home">' + hImg + '<span>' + m.home + '</span></div>' +
+    '<div class="match-center">' +
+      '<div class="match-date">' + dayStr + '</div>' +
+      '<div class="match-time">' + m.time + '</div>' +
+      label +
+    '</div>' +
+    '<div class="team away"><span>' + m.away + '</span>' + aImg + '</div>' +
+  '</div>';
+}
+
+function populateTeamSelect() {
+  var sel = document.getElementById('favTeamSelect');
+  for (var i = 0; i < allTeams.length; i++) {
+    var opt = document.createElement('option');
+    opt.value = allTeams[i];
+    opt.textContent = allTeams[i];
+    if (allTeams[i] === favoriteTeam) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function setFavoriteTeam() {
+  var sel = document.getElementById('favTeamSelect');
+  favoriteTeam = sel.value;
+  try {
+    if (favoriteTeam) { localStorage.setItem('mundial2026_fav', favoriteTeam); }
+    else { localStorage.removeItem('mundial2026_fav'); }
+  } catch(e) {}
+  renderFavContent();
+  renderListView();
+  renderCalendarView();
+  updateStats();
+}
+
+function renderFavContent() {
+  var container = document.getElementById('favContent');
+  if (!favoriteTeam) {
+    container.innerHTML = '<p style="text-align:center; color:var(--text-dim); padding:40px 0;">Selecciona una seleccion arriba para ver sus partidos y seguimiento.</p>';
+    return;
+  }
+
+  var teamMatches = matches.filter(isFavMatch);
+  var now = new Date();
+  var upcoming = teamMatches.filter(function(m) { return parseMatchDate(m.date, m.time) > now; });
+  var nextMatch = upcoming[0];
+
+  var flagUrl = getFlagUrl(favoriteTeam);
+  var flagImg = flagUrl ? '<img class="fav-flag" src="' + flagUrl + '" alt="' + favoriteTeam + '">' : '';
+
+  var countdownHtml = '';
+  if (nextMatch) {
+    var diff = parseMatchDate(nextMatch.date, nextMatch.time) - now;
+    var days = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var mins = Math.floor((diff % 3600000) / 60000);
+    var dateStr = formatDate(nextMatch.date, nextMatch.time, {weekday:'long', day:'numeric', month:'long'});
+    var rival = nextMatch.home === favoriteTeam ? nextMatch.away : nextMatch.home;
+    var rivalFlag = getFlagUrl(rival);
+    var rivalImg = rivalFlag ? '<img style="width:24px;height:16px;border-radius:2px;vertical-align:middle;margin-right:4px" src="' + rivalFlag + '" alt="' + rival + '">' : '';
+
+    countdownHtml =
+      '<div class="fav-next">' +
+        '<h4>Proximo partido</h4>' +
+        '<div class="fav-countdown">' +
+          '<div class="countdown-unit"><div class="num">' + days + '</div><div class="lbl">dias</div></div>' +
+          '<div class="countdown-unit"><div class="num">' + hours + '</div><div class="lbl">hrs</div></div>' +
+          '<div class="countdown-unit"><div class="num">' + mins + '</div><div class="lbl">min</div></div>' +
+        '</div>' +
+        '<div class="fav-next-match">vs ' + rivalImg + rival + '</div>' +
+        '<div class="fav-next-date">' + dateStr + ' - ' + nextMatch.time + ' hrs</div>' +
+      '</div>';
+  }
+
+  container.innerHTML =
+    '<div class="fav-hero">' + flagImg +
+      '<div class="fav-name">' + favoriteTeam + '</div>' +
+      '<div class="fav-sub">' + teamMatches.length + ' partidos en fase de grupos</div>' +
+    '</div>' +
+    countdownHtml +
+    '<div class="fav-schedule-title">Calendario completo</div>' +
+    '<div class="matches-grid">' + teamMatches.map(renderMatchCard).join('') + '</div>';
+}
+
+function renderListView() {
+  var container = document.getElementById('listView');
+  var seen = {};
+  var jornadas = [];
+  for (var i = 0; i < matches.length; i++) {
+    if (!seen[matches[i].j]) { seen[matches[i].j] = true; jornadas.push(matches[i].j); }
+  }
+  var html = '';
+
+  for (var ji = 0; ji < jornadas.length; ji++) {
+    var j = jornadas[ji];
+    var jMatches = matches.filter(function(m) { return m.j === j; });
+    var phase = jMatches[0].phase;
+    var badgeClass = phase === 'groups' ? 'badge-grupo' : 'badge-eliminatoria';
+    var badgeText = phase === 'groups' ? 'Grupos' : 'Eliminatoria';
+
+    html +=
+      '<div class="jornada" data-jornada="' + j + '" data-phase="' + phase + '">' +
+        '<div class="jornada-header" onclick="toggleJornada(' + j + ')">' +
+          '<h2>' + jornadaNames[j] + '</h2>' +
+          '<span class="jornada-badge ' + badgeClass + '">' + badgeText + '</span>' +
+          '<span class="jornada-count">' + jMatches.length + '</span>' +
+          '<span class="jornada-toggle">&#9660;</span>' +
+        '</div>' +
+        '<div class="matches-grid">' + jMatches.map(renderMatchCard).join('') + '</div>' +
+      '</div>';
+  }
+
+  container.innerHTML = html;
+}
+
+function toggleJornada(j) {
+  var el = document.querySelector('.jornada[data-jornada="' + j + '"]');
+  if (el) el.classList.toggle('collapsed');
+}
+
+function renderCalendarView() {
+  var container = document.getElementById('calendarView');
+  var monthsData = [{year:2026,month:5,name:'Junio 2026'},{year:2026,month:6,name:'Julio 2026'}];
+
+  var matchesByDate = {};
+  for (var i = 0; i < matches.length; i++) {
+    var m = matches[i];
+    if (!matchesByDate[m.date]) matchesByDate[m.date] = [];
+    matchesByDate[m.date].push(m);
+  }
+
+  var now = new Date();
+  var todayStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  var dayNames = ['Lun','Mar','Mie','Jue','Vie','Sab','Dom'];
+  var html = '';
+
+  for (var mi = 0; mi < monthsData.length; mi++) {
+    var year = monthsData[mi].year, month = monthsData[mi].month, name = monthsData[mi].name;
+    var firstDay = new Date(year, month, 1);
+    var lastDay = new Date(year, month + 1, 0);
+    var startDay = firstDay.getDay();
+    startDay = startDay === 0 ? 6 : startDay - 1;
+
+    html += '<div class="month-grid"><div class="month-title">' + name + '</div><div class="cal-grid">';
+    for (var di = 0; di < dayNames.length; di++) { html += '<div class="cal-header">' + dayNames[di] + '</div>'; }
+
+    for (var si = 0; si < startDay; si++) html += '<div class="cal-day empty"></div>';
+
+    for (var d = 1; d <= lastDay.getDate(); d++) {
+      var dateStr = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      var dayMatches = matchesByDate[dateStr] || [];
+      var hasMatches = dayMatches.length > 0;
+      var isToday = dateStr === todayStr;
+      var hasFav = hasMatches && dayMatches.some(isFavMatch);
+
+      var cls = 'cal-day';
+      if (hasMatches) cls += ' has-matches';
+      if (isToday) cls += ' today';
+      if (hasFav) cls += ' has-fav';
+
+      var badge = hasMatches ? '<span class="match-count">' + dayMatches.length + '</span>' : '';
+      var onclick = hasMatches ? ' onclick="showDayDetail(\'' + dateStr + '\')"' : '';
+
+      html += '<div class="' + cls + '"' + onclick + '><span>' + d + '</span>' + badge + '</div>';
+    }
+
+    html += '</div></div>';
+  }
+
+  container.innerHTML = html;
+}
+
+function showDayDetail(dateStr) {
+  var dayMatches = matches.filter(function(m) { return m.date === dateStr; });
+  var title = formatDate(dateStr, '12:00', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = dayMatches.map(renderMatchCard).join('');
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function applyFilters() {
+  var cards = document.querySelectorAll('#listView .match-card');
+  var jornadasEl = document.querySelectorAll('#listView .jornada');
+  var term = searchTerm.toLowerCase();
+
+  for (var i = 0; i < jornadasEl.length; i++) {
+    var j = jornadasEl[i];
+    var phase = j.getAttribute('data-phase');
+    if (currentFilter === 'groups' && phase !== 'groups') { j.style.display = 'none'; continue; }
+    if (currentFilter === 'knockout' && phase !== 'knockout') { j.style.display = 'none'; continue; }
+    if (currentFilter === 'fav') {
+      var hasAny = j.querySelectorAll('.match-card.fav-match').length > 0;
+      if (!hasAny) { j.style.display = 'none'; continue; }
+    }
+    j.style.display = '';
+  }
+
+  for (var ci = 0; ci < cards.length; ci++) {
+    var card = cards[ci];
+    var home = (card.getAttribute('data-home') || '').toLowerCase();
+    var away = (card.getAttribute('data-away') || '').toLowerCase();
+    var cphase = card.getAttribute('data-phase');
+
+    var show = true;
+    if (currentFilter === 'groups' && cphase !== 'groups') show = false;
+    if (currentFilter === 'knockout' && cphase !== 'knockout') show = false;
+    if (currentFilter === 'fav' && !card.classList.contains('fav-match')) show = false;
+    if (term && home.indexOf(term) === -1 && away.indexOf(term) === -1) show = false;
+
+    if (show) { card.classList.remove('hidden'); } else { card.classList.add('hidden'); }
+    if (show && term) { card.classList.add('highlight'); } else { card.classList.remove('highlight'); }
+  }
+}
+
+function checkEventConflict() {
+  var dateVal = document.getElementById('eventDate').value;
+  var startVal = document.getElementById('eventTimeStart').value;
+  var endVal = document.getElementById('eventTimeEnd').value;
+  var result = document.getElementById('plannerResult');
+
+  if (!dateVal) { result.className = 'planner-result warning'; result.style.display = 'block'; result.textContent = 'Selecciona una fecha.'; return; }
+
+  var dayMatches = matches.filter(function(m) { return m.date === dateVal; });
+
+  if (dayMatches.length === 0) {
+    result.className = 'planner-result safe';
+    result.innerHTML = '<strong>Sin partidos ese dia.</strong> Excelente dia para tu evento.';
+    return;
+  }
+
+  var eS = timeToMin(startVal), eE = timeToMin(endVal);
+  var conflicting = dayMatches.filter(function(m) {
+    var mS = timeToMin(m.time), mE = mS + 120;
+    return mS < eE && mE > eS;
+  });
+
+  var favConflict = conflicting.some(isFavMatch);
+  var bigTeams = ['Argentina','Brasil','Espana','Francia','Alemania','Inglaterra','Portugal','Estados Unidos','Mexico'];
+  var bigConflict = conflicting.some(function(m) { return bigTeams.indexOf(m.home) !== -1 || bigTeams.indexOf(m.away) !== -1; });
+
+  if (conflicting.length === 0) {
+    result.className = 'planner-result safe';
+    result.innerHTML = '<strong>Sin conflictos directos.</strong> Hay ' + dayMatches.length + ' partido(s) ese dia pero no se empalman con tu horario.';
+  } else if (favConflict) {
+    result.className = 'planner-result danger';
+    result.innerHTML = '<strong>ALTO RIESGO:</strong> ' + conflicting.length + ' partido(s) se empalman, incluyendo uno de <strong>' + (favoriteTeam || 'tu equipo favorito') + '</strong>. Muy probable baja asistencia.<br><br>' +
+      conflicting.map(function(m) { return m.home + ' vs ' + m.away + ' - ' + m.time; }).join('<br>');
+  } else if (bigConflict) {
+    result.className = 'planner-result warning';
+    result.innerHTML = '<strong>RIESGO MEDIO:</strong> ' + conflicting.length + ' partido(s) de equipos importantes se empalman.<br><br>' +
+      conflicting.map(function(m) { return m.home + ' vs ' + m.away + ' - ' + m.time; }).join('<br>');
+  } else {
+    result.className = 'planner-result warning';
+    result.innerHTML = '<strong>RIESGO BAJO:</strong> ' + conflicting.length + ' partido(s) se empalman pero no son equipos de alto interes.<br><br>' +
+      conflicting.map(function(m) { return m.home + ' vs ' + m.away + ' - ' + m.time; }).join('<br>');
+  }
+}
+
+function timeToMin(t) { var p = t.split(':'); return parseInt(p[0])*60 + parseInt(p[1]); }
+
+function renderSafeDays() {
+  var allDates = {};
+  for (var i = 0; i < matches.length; i++) allDates[matches[i].date] = true;
+  var start = parseDateOnly('2026-06-11');
+  var end = parseDateOnly('2026-07-19');
+  var safe = [];
+
+  for (var d = new Date(start.getTime()); d <= end; d.setDate(d.getDate()+1)) {
+    var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (!allDates[ds]) {
+      var day = d.getDay();
+      if (day >= 1 && day <= 5) {
+        var label = formatDate(ds, '12:00', {weekday:'short',day:'numeric',month:'short'});
+        safe.push(label);
+      }
+    }
+  }
+
+  var container = document.getElementById('safeDays');
+  if (safe.length === 0) {
+    container.innerHTML = '<p style="color:var(--text-dim);font-size:0.85rem;">No hay dias entre semana sin partidos durante el torneo.</p>';
+    return;
+  }
+  container.innerHTML = safe.map(function(s) {
+    return '<span style="background:rgba(16,185,129,0.15);color:var(--green);padding:6px 12px;border-radius:8px;font-size:0.8rem;font-weight:600;border:1px solid rgba(16,185,129,0.3)">' + s + '</span>';
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('totalMatches').textContent = matches.length;
+
+  var uniqueDates = {};
+  for (var i = 0; i < matches.length; i++) uniqueDates[matches[i].date] = true;
+  document.getElementById('totalDays').textContent = Object.keys(uniqueDates).length;
+
+  var favMatches = matches.filter(isFavMatch);
+  document.getElementById('favMatchCount').textContent = favMatches.length;
+  document.getElementById('favMatchLabel').textContent = favoriteTeam || 'Favorito';
+
+  var now = new Date();
+  var upcoming = matches.filter(function(m) { return parseMatchDate(m.date, m.time) > now; });
+  if (upcoming.length > 0) {
+    var diff = Math.ceil((parseMatchDate(upcoming[0].date, upcoming[0].time) - now) / 86400000);
+    document.getElementById('nextMatch').textContent = diff > 0 ? diff + 'd' : 'HOY';
+  }
+
+  var todayStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  var todayMatches = matches.filter(function(m) { return m.date === todayStr; });
+  if (todayMatches.length > 0) {
+    document.getElementById('alertZone').classList.add('active');
+    document.getElementById('alertText').innerHTML = todayMatches.map(function(m) { return m.home + ' vs ' + m.away + ' - ' + m.time; }).join('<br>');
+  }
+}
+
+// ===== EVENT LISTENERS FIRST (antes de init para que siempre funcionen) =====
+var navTabs = document.querySelectorAll('.nav-tab');
+for (var ti = 0; ti < navTabs.length; ti++) {
+  (function(tab) {
+    tab.addEventListener('click', function(e) {
+      e.preventDefault();
+      for (var i = 0; i < navTabs.length; i++) navTabs[i].classList.remove('active');
+      var contents = document.querySelectorAll('.tab-content');
+      for (var i = 0; i < contents.length; i++) contents[i].classList.remove('active');
+      tab.classList.add('active');
+      var target = document.getElementById('tab-' + tab.getAttribute('data-tab'));
+      if (target) target.classList.add('active');
+    });
+  })(navTabs[ti]);
+}
+
+var pills = document.querySelectorAll('.pill');
+for (var pi = 0; pi < pills.length; pi++) {
+  (function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      for (var i = 0; i < pills.length; i++) pills[i].classList.remove('active');
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      applyFilters();
+    });
+  })(pills[pi]);
+}
+
+var searchEl = document.getElementById('searchInput');
+if (searchEl) {
+  searchEl.addEventListener('input', function(e) {
+    searchTerm = e.target.value;
+    applyFilters();
+  });
+}
+
+var modalOv = document.getElementById('modalOverlay');
+if (modalOv) {
+  modalOv.addEventListener('click', function(e) {
+    if (e.target === modalOv) closeModal();
+  });
+}
+
+window.addEventListener('scroll', function() {
+  var btn = document.getElementById('scrollTop');
+  if (btn) {
+    if (window.scrollY > 300) btn.classList.add('visible');
+    else btn.classList.remove('visible');
+  }
+});
+
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+// ===== INIT (con try-catch para que no rompa nada) =====
+try { populateTeamSelect(); } catch(e) {}
+try { renderFavContent(); } catch(e) {}
+try { renderListView(); } catch(e) {}
+try { renderCalendarView(); } catch(e) {}
+try { updateStats(); } catch(e) {}
+try { renderSafeDays(); } catch(e) {}
+</script>
+
+</body>
+</html>
